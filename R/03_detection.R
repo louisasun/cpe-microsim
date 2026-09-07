@@ -37,7 +37,7 @@
 # the case detection day plus the method's turnaround time. Both phenotypic
 # strategies operate on a fixed four-day culture processing window. WGS turnaround
 # is measured from the same specimen day, so a genomic result cannot precede the
-# culture result it depends on and four days is the operational floor.
+# culture result it depends on.
 # =============================================================================
 
 
@@ -176,8 +176,8 @@ phenotypic_cluster <- function(linelist, window, same_ward, tat) {
   list(n = length(cases), cases = cases, detection_day = det)
 }
 
-# WGS resolves the transmission chain exactly, so each operational segment is
-# recognised as itself. Turnaround time is the only limit on how early.
+# WGS is assumed to resolve the transmission chain exactly, so each operational
+# segment is recognised as itself. Turnaround time is the only limit on how early.
 wgs_cluster <- function(segments, linelist, tat) {
   if (segments$n == 0L) return(empty_clusters())
   det <- vapply(segments$cases, function(ci) {
@@ -279,7 +279,7 @@ calculate_effectiveness <- function(segments, linelist, detected, seg_det_day) {
       ai <- ci[after]
       prev_inf <- prev_inf + sum(is_inf[ai])
       prev_deaths <- prev_deaths + sum(is_dead[ai])
-      # Only deaths in the infected state carry excess hazard attributable to
+      # Only deaths in the infected state have excess hazard attributable to
       # CPE. The colonised and susceptible daily hazards are equal, so averting
       # a colonised-state acquisition averts no death.
       prev_deaths_inf <- prev_deaths_inf + sum(is_dead[ai] & is_inf[ai])
@@ -322,7 +322,7 @@ empty_effectiveness <- function() {
 # -----------------------------------------------------------------------------
 # Accuracy
 # -----------------------------------------------------------------------------
-# Cluster durations drive the infection prevention cost downstream, because a
+# Cluster durations determine the infection prevention cost downstream, because a
 # cluster under investigation consumes staff time for as long as it stays open.
 
 calculate_accuracy <- function(clusters, segments, linelist, classification,

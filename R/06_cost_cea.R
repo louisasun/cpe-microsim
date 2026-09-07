@@ -6,7 +6,7 @@
 #
 # Four streams differ between detection methods, and one does not.
 #
-#   Testing        every CPE case incurs a swab and a confirmatory culture. The
+#   Testing        every CPE case incurs a swab and contact tracing. The
 #                  WGS arm additionally incurs a sequencing cost per isolate.
 #                  Both arms are charged the same case count.
 #   Investigation  a cluster under investigation consumes infection prevention
@@ -17,9 +17,9 @@
 #   Prevention     acquisitions averted are credited at the treatment and
 #                  contact-precaution costs they avoid: a clinical infection at
 #                  the infection cost, a colonisation at the colonisation cost,
-#                  and every averted acquisition at one confirmatory culture.
+#                  and every averted acquisition at the contact-tracing cost.
 #
-# Net cost is the sum of the cost streams less the prevention credit. Sequencing
+# Net cost is the sum of the cost streams minus the prevention credit. Sequencing
 # is the only stream unique to the WGS arm, and the increment it produces is
 # identical against both comparators because both are charged the same case count.
 #
@@ -30,11 +30,11 @@
 #   Acquisitions averted   what infection prevention acts on. Reported in full,
 #                          with no monetary value attached to it.
 #   Life years gained      the denominator on which value is judged, because it
-#                          can be read against published willingness-to-pay
-#                          thresholds and against evaluations of other
+#                          can be set alongside published monetary values for
+#                          health gain and alongside evaluations of other
 #                          interventions.
 #
-# Life years follow from deaths averted. Only deaths in the infected state carry
+# Life years follow from deaths averted. Only deaths in the infected state have a
 # hazard attributable to CPE, and each death averted returns the remaining life
 # expectancy, discounted as an annuity.
 #
@@ -49,21 +49,28 @@
 # Two rules are reported for every comparison, because they can disagree and the
 # disagreement bears on how confident an adoption decision can be.
 #
-#   Ratio test   expected cost per life year gained against a threshold. Because
-#                WGS is more costly and on average more effective in every cell,
-#                this value is an incremental cost-effectiveness ratio and is
-#                also the threshold at which expected net monetary benefit
-#                changes sign.
+#   Ratio test   expected cost per life year gained against a reference value.
+#                Because WGS is more costly and on average more effective in
+#                every cell, this value is an incremental cost-effectiveness
+#                ratio and is also the value at which expected net monetary
+#                benefit changes sign.
 #   Proportion   net monetary benefit computed within each draw, and the share of
-#                draws in which it is positive, with 50% taken as supporting
-#                adoption. This uses the whole distribution rather than its mean,
+#                draws in which it is positive, with 50% taken as the point at
+#                which the draws favour WGS. This uses the whole distribution
+#                rather than its mean,
 #                so where the cost distribution is right-skewed the two rules can
 #                point in different directions.
 #
-# The thresholds are the appraisal bands published for the local setting. The
-# ceiling described as acceptable is SGD 75,000 per quality-adjusted life year;
-# SGD 45,000 is the band below which appraisal approval has been near-automatic.
-# A quality-adjusted life year is taken as equal to a life year gained here.
+# The values in CEA_SETTINGS are illustrative reference values against which the
+# ratio is read. They are not an approved decision threshold, so a result above
+# or below SGD 75,000 locates the ratio; the adoption decision remains a policy
+# judgement.
+#
+# The model estimates life years gained through deaths averted and does not model
+# post-discharge quality of life, so quality-adjusted life years were not
+# estimated. The published monetary values these reference points are drawn from
+# are QALY-based, and they are therefore contextual anchors rather than values
+# transferable to a life year gained.
 # =============================================================================
 
 
@@ -82,7 +89,7 @@ lognormal_params <- function(mean_val, cv) {
 COST_DISTRIBUTIONS <- list(
   C_INF      = lognormal_params(9913, 0.25),  # treating one clinical CPE infection
   C_COL      = lognormal_params(1306, 0.25),  # contact precautions for one colonisation
-  C_CT       = lognormal_params( 360, 0.20),  # one confirmatory culture
+  C_CT       = lognormal_params( 360, 0.20),  # contact tracing for one case
   C_SWAB     = lognormal_params(  60, 0.15),  # one screening swab
   C_WGS      = lognormal_params( 200, 0.30),  # sequencing one isolate
   C_IPC_WEEK = lognormal_params(1620, 0.25),  # investigating one cluster for a week
@@ -151,8 +158,8 @@ net_cost <- function(d, costs, n_tested, is_wgs) {
   if (length(missing) > 0L) {
     stop("Detection data is missing required column(s): ",
          paste(missing, collapse = ", "),
-         "\nNo default is supplied for a missing cost input, because a default ",
-         "turns a broken run into a plausible one.")
+         "\nNo default is supplied for a missing cost input, because substituting ",
+         "one would let the run complete and return a cost that is wrong.")
   }
 
   testing <- n_tested * (costs$C_SWAB + costs$C_CT + if (is_wgs) costs$C_WGS else 0)
@@ -181,7 +188,7 @@ net_cost <- function(d, costs, n_tested, is_wgs) {
 
 #' @param detection    per-draw detection metrics: one row per draw, turnaround
 #'                     time and method
-#' @param case_counts  per-draw case counts, carrying n_tested
+#' @param case_counts  per-draw case counts, including n_tested
 #' @param config       configuration label, recorded on every output row
 #' @param comparator   the arm WGS is compared against. Strategy 1 is the rule
 #'                     hospitals run and is the primary comparator; Strategy 2 is
@@ -313,10 +320,10 @@ run_cea <- function(detection, case_counts, config,
         # by the other returns a negative number that reads like a ratio and is
         # not one. Where it achieves less, the comparison has changed direction
         # and the ratio says nothing about it either. In every case but the
-        # first the comparison is carried by net monetary benefit, which stays
+        # first the comparison rests on net monetary benefit, which stays
         # interpretable as the incremental effect approaches and crosses zero.
-        # Stated in plain terms rather than as dominance, which is a textbook
-        # label that has to be defined before it means anything to a reader.
+        # The verdict strings below state the direction of each comparison in
+        # plain words rather than using the label dominant.
         verdict <- if (mean_lyg > 0 && mean_cost > 0) {
           "costs more, gains more life years"
         } else if (mean_lyg > 0) {

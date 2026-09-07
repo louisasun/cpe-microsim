@@ -25,10 +25,10 @@
 # does acquire CPE, the source is the first colonised patient whose trial
 # succeeds, sampled from that conditional distribution.
 #
-# Patients in the infected state do not transmit; the colonised state carries all
-# onward transmission.
+# Patients in the infected state do not transmit; all onward transmission comes
+# from the colonised state.
 #
-# The output is a linelist of every CPE-positive episode, carrying the true
+# The output is a linelist of every CPE-positive episode that records the true
 # transmission chain: the source patient and episode for each acquisition, and
 # whether the acquisition was clonal or plasmid-mediated. Detection analysis is
 # applied to this linelist afterwards and does not feed back into transmission.
@@ -225,7 +225,7 @@ run_simulation <- function(params, seed = NULL, verbose = FALSE) {
   }
 
   # Removal moves the last pool entry into the vacated position. The pool is
-  # sampled uniformly, so its order carries no information.
+  # sampled uniformly, so its order does not affect the result.
   pool_remove <- function(pos) {
     for (p in sort(pos, decreasing = TRUE)) {
       if (p < rp_n) {

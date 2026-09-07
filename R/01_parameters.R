@@ -103,7 +103,7 @@ MODEL_PARAMS <- list(
 # returns the patient to the susceptible state.
 #
 # The colonised and susceptible hazards are equal, so a death in the colonised
-# state carries no excess hazard and averting that acquisition averts no death.
+# state has no excess hazard and averting that acquisition averts no death.
 # Only deaths in the infected state contribute.
 #
 # Derived from the mortality parameters rather than fixed, so that it tracks any

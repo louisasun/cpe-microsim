@@ -6,8 +6,8 @@
 # else held at its base case, and the change in the result is recorded. Ranking
 # parameters by that change is the tornado analysis.
 #
-# THIS ANSWERS A DIFFERENT QUESTION FROM THE PROBABILISTIC ANALYSIS, AND NEITHER
-# SUBSTITUTES FOR THE OTHER.
+# This answers a different question from the probabilistic analysis, and neither
+# substitutes for the other.
 #
 #   Probabilistic   every parameter varies at once, across many draws. Gives the
 #                   spread of the result and the probability of a decision.
@@ -15,12 +15,12 @@
 #                   result depends on, which the probabilistic analysis does not
 #                   show directly because every parameter moved at once.
 #
-# THE RANGES ARE THE SAME UNCERTAINTY STATED TWO WAYS. Low and high are the
-# 2.5th and 97.5th percentiles of the distribution the probabilistic analysis
-# samples from, so the two analyses rest on one set of assumptions rather than
-# two. A parameter's range is therefore not an arbitrary plus or minus.
+# The ranges state the same uncertainty as the probabilistic analysis. Low and
+# high are the 2.5th and 97.5th percentiles of the distribution that analysis
+# samples from, so the two rest on one set of assumptions rather than two. A
+# parameter's range is therefore not an arbitrary plus or minus.
 #
-# TWO GROUPS OF PARAMETER, AT VERY DIFFERENT COST
+# PARAMETER GROUPS AND THEIR COMPUTATIONAL COST
 #
 #   Cost parameters          enter only the costing, so the existing simulation
 #                            output is simply re-costed. No simulation runs.
@@ -307,9 +307,9 @@ dsa_tornado <- function(dsa, wgs_tat, outcome = "cost_per_lyg") {
 # Two measures are reported because they can disagree. The rank correlation is
 # robust and makes no assumption about form. The standardised regression
 # coefficient holds the other parameters constant, so it separates a parameter
-# that acts from one that merely travels with another. Where they disagree, the
-# parameters concerned are correlated in their effect and neither number alone
-# should be read as the answer.
+# that acts from one that is merely correlated with another. Where they
+# disagree, the parameters concerned are correlated in their effect and neither
+# number alone should be read as the answer.
 
 psa_parameter_importance <- function(detection, cea_draws, wgs_tat,
                                      outcome = c("delta_cost", "lyg",

@@ -7,7 +7,7 @@
 # measure how long the full analysis will take and to confirm that every stage
 # works before a long job is submitted.
 #
-# THE ONE THING TO DO FIRST: set the working directory to the cpe-microsim folder.
+# Set the working directory to the cpe-microsim folder before running this.
 #
 #   setwd("<path to>/cpe-microsim")
 #
@@ -18,8 +18,8 @@
 # Nothing else is required. Only the base and parallel packages are used.
 # Results are printed as they are produced and written to outputs/pilot.
 #
-# On a failure the script stops and says which stage failed and why. Send the
-# console output and it can be diagnosed from that alone.
+# On a failure the script stops and says which stage failed and why. The console
+# output is enough to identify the cause.
 # =============================================================================
 
 
@@ -208,7 +208,7 @@ show(cal$search)
 
 
 # -----------------------------------------------------------------------------
-stage("What the pilot and the full analysis will cost")
+stage("Projected run time for the pilot and the full analysis")
 # -----------------------------------------------------------------------------
 
 sims_per_draw <- one$n_sims
@@ -303,12 +303,12 @@ cat("\n\nExpected net monetary benefit, SGD\n\n")
 show(pivot(nmb, "nmb_mean"))
 
 cat("\n\nProportion of draws with positive net monetary benefit, %\n")
-cat("(50% or above is taken as supporting adoption)\n\n")
+cat("(the proportion rule reads 50% or above as favouring WGS)\n\n")
 show(pivot(nmb, "pct_positive"))
 
 
 # -----------------------------------------------------------------------------
-stage("What the full analysis will cost, measured")
+stage("Measured run time for the full analysis")
 # -----------------------------------------------------------------------------
 
 measured_sims <- mean(psa$calibration$n_sims) + 1

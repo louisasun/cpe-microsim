@@ -37,18 +37,21 @@ Written in R, using only the base and `parallel` packages.
 | `run_psa.R` | probabilistic run, one configuration per invocation |
 | `run_cea.R` | reads what has been run and produces the cost and cost-effectiveness tables |
 | `run_dsa.R` | one-way sensitivity analysis over the cost and epidemiological parameters |
-| `run_parameter_importance.R` | which parameters drive the probabilistic result, by regression across draws |
+| `run_parameter_importance.R` | which parameters account for the variation in the probabilistic result, by regression across draws |
 | `run_converged_check.R` | whether draws that missed the calibration tolerance change the result |
 | `run_elasticity_check.R` | measures the local response of incidence to the transmission parameter |
 
-The last four run no simulations. They read output already on disk.
+`run_cea.R`, `run_parameter_importance.R` and `run_converged_check.R` run no
+simulations, and neither does `run_dsa.R` in its default cost arm. They read
+output already on disk. `run_dsa.R` re-simulates only when its epidemiological
+arm is selected, and `run_elasticity_check.R` always simulates.
 
 ## Checks
 
 | File | Contents |
 |---|---|
 | `RUN-CHECK.R` | parses, loads and exercises the whole pipeline on a small hospital, in under a minute |
-| `RUN-PILOT.R` | a short end-to-end run of one configuration, with timings and a projected cost for the full analysis |
+| `RUN-PILOT.R` | a short end-to-end run of one configuration, with timings and a projected run time for the full analysis |
 
 ## Running it
 
@@ -68,7 +71,7 @@ Rscript run/run_cea.R --in outputs/deterministic --out outputs/deterministic/cea
 
 Rscript run/run_psa.R C1300_HO8
 Rscript run/run_cea.R
-Rscript run/run_dsa.R
+Rscript run/run_dsa.R --tornado-tat 4
 ```
 
 Options are listed in the header of each script. `outputs/` is created on first

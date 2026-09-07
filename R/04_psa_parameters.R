@@ -8,15 +8,15 @@
 # reflects the evidence the value rests on.
 #
 # Where a parameter is estimated from a count, the beta shape parameters are the
-# counts themselves, so the distribution carries the precision of the underlying
-# observation directly. The transmission-route parameters are of this kind: they
-# come from sequenced transmission pairs, and their shape parameters are the
-# numbers of pairs.
+# counts themselves, so the precision of the underlying observation passes
+# directly into the distribution. The transmission-route parameters are of this
+# kind: they come from sequenced transmission pairs, and their shape parameters
+# are the numbers of pairs.
 #
-# The transmission parameter beta is NOT in this list. It is recalibrated within
-# each draw, because the parameters sampled here change transmission, and holding
-# beta at its base-case value would let realised incidence drift away from the
-# incidence the configuration is defined by. See 05_calibration.R.
+# The transmission parameter beta is excluded from this list and is recalibrated
+# within each draw, because the parameters sampled here change transmission, and
+# holding beta at its base-case value would let realised incidence drift away
+# from the incidence the configuration is defined by. See 05_calibration.R.
 # =============================================================================
 
 

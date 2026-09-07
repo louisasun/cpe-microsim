@@ -13,8 +13,7 @@
 # Step 2 is what distinguishes this from an analysis that holds beta fixed. With
 # beta fixed, realised incidence drifts with the sampled parameters and the draws
 # no longer describe the hospital the configuration is defined by. Recalibration
-# holds the configuration fixed and lets the parameters vary within it, which is
-# what the analysis is meant to do.
+# holds the configuration fixed and lets the parameters vary within it.
 #
 # Every random draw is made under an explicit seed, so results do not depend on
 # how the work is divided across cores or machines, and a draw range can be run
@@ -106,7 +105,7 @@ run_psa_draw <- function(i, base_params, config, tats,
 extract_detection_rows <- function(draw, tats) {
 
   p <- draw$params
-  # Excess-hazard fraction for this draw. Applied once, here, and never again
+  # Excess-hazard fraction for this draw. Applied here only, and never again
   # downstream.
   frac <- attributable_fraction(p$mort_i, p$mort_s)
   pvals <- p[PSA_PARAMETER_NAMES]
@@ -332,7 +331,7 @@ run_psa <- function(label,
 #' calibrated beta, differing only in its random seed. The spread across
 #' iterations is therefore the model's own stochastic variation.
 #'
-#' The output carries the same columns as a probabilistic run, so the same
+#' The output has the same columns as a probabilistic run, so the same
 #' analysis reads it. The twelve parameter columns are constant down the file,
 #' which is what records the values the run used.
 run_deterministic <- function(label, n_iterations = 500L, ...) {
@@ -399,7 +398,7 @@ report_psa_run <- function(calibration, config, elapsed, total_sims, recalibrate
               100 * mean(abs(hr - target) / target <= 0.25)))
 
   # A single simulation is itself highly variable, so realised incidence would
-  # spread even if every beta were exact. That spread is the floor this
+  # spread even if every beta were exact. That spread is the lower bound this
   # diagnostic can reach, and it is reported alongside so the two are not
   # confused. It is estimated from the replicate simulations the calibration
   # already ran, on a log-normal approximation.
@@ -409,7 +408,7 @@ report_psa_run <- function(calibration, config, elapsed, total_sims, recalibrate
     if (is.finite(cv) && cv > 0) {
       s <- sqrt(log(1 + cv^2))
       med <- target / sqrt(1 + cv^2)
-      cat(sprintf("  irreducible floor from single-run variation: %.2f to %.2f\n",
+      cat(sprintf("  irreducible lower bound from single-run variation: %.2f to %.2f\n",
                   med * exp(-1.96 * s), med * exp(1.96 * s)))
       cat("  (the spread a perfectly calibrated set of draws would still show)\n")
     }

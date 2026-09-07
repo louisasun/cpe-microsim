@@ -6,10 +6,10 @@
 # mean realised hospital-onset incidence reproduces the incidence the hospital
 # configuration is defined by.
 #
-# In probabilistic analysis the parameters that drive transmission are themselves
-# sampled, so a beta calibrated at the base case no longer reproduces the target
-# once those parameters move. Beta is therefore recalibrated within each draw,
-# against that draw's own parameter values.
+# In probabilistic analysis the parameters that determine transmission are
+# themselves sampled, so a beta calibrated at the base case no longer reproduces
+# the target once those parameters move. Beta is therefore recalibrated within
+# each draw, against that draw's own parameter values.
 #
 # THE SEARCH
 #
@@ -37,7 +37,7 @@
 # The tolerance is a property of each draw, not of the analysis. A residual error
 # of t in incidence corresponds to an error of about t / 6 in beta, and that error
 # is unbiased across draws: it adds a little spread to the posterior and does not
-# shift it. The base-case calibration, where one beta drives every reported
+# shift it. The base-case calibration, where one beta produces every reported
 # deterministic result, is held to a tighter tolerance than is needed here.
 # =============================================================================
 
@@ -47,8 +47,10 @@ CALIBRATION_SETTINGS <- list(
   # Accept when mean realised incidence is within this fraction of the target
   tolerance = 0.10,
 
-  # Evaluations of the incidence at a candidate beta, per draw
-  max_steps = 4L,
+  # Evaluations of the incidence at a candidate beta, per draw.
+  # This default is the value used for the results reported with this model, and
+  # every run records its own value in the manifest.
+  max_steps = 12L,
 
   # Replicate simulations per evaluation.
   #
@@ -68,9 +70,9 @@ CALIBRATION_SETTINGS <- list(
   # holding the prior estimate.
   #
   # Off by default. The prior comes from the calibrated grid and is stable; a
-  # two-point estimate divides one noisy difference by another and is not. In
-  # testing it swung between 3.6 and 7.3 within a single draw and turned a
-  # converging search into an overshoot. Holding the prior instead gives
+  # two-point estimate divides one noisy difference by another and is not. It
+  # varied between 3.6 and 7.3 within a single draw and turned a converging
+  # search into an overshoot. Holding the prior instead gives
   # geometric convergence, because the prior sits at the upper end of the
   # observed range and a slope that is too steep under-corrects rather than
   # overshooting.
@@ -158,11 +160,12 @@ calibrate_beta <- function(params, ho_target, beta_start, elasticity, seeds,
     # Off by default: a two-point estimate divides one noisy difference by
     # another, and holding the prior converges more reliably.
     # The slope estimate divides a difference in log incidence by a difference in
-    # log beta. The numerator carries the replicate standard error; the
+    # log beta. The numerator is subject to the replicate standard error; the
     # denominator is whatever the last step happened to be. Where that step was
-    # small the ratio is dominated by noise, so the prior is kept instead. That
-    # guard is what makes the secant safe: without it a nearly converged draw
-    # produces a wild slope from two almost identical points.
+    # small the ratio is dominated by noise, so the prior is kept instead. The
+    # guard makes the secant usable. Without it, a nearly converged draw produces
+    # a slope far from the true value, because the two points it is estimated
+    # from are almost identical.
     if (isTRUE(settings$use_secant) && step >= 2L) {
       b1 <- path[[step - 1L]]$beta; r1 <- path[[step - 1L]]$rate
       b2 <- beta;                   r2 <- ev$mean_rate
