@@ -9,7 +9,7 @@
 # This is the run the main results tables come from. It sweeps the whole grid in
 # one invocation, because each configuration takes minutes rather than hours.
 #
-# The output carries the same columns as a probabilistic run, so the same
+# The output has the same columns as a probabilistic run, so the same
 # analysis script reads it. The twelve parameter columns are constant down the
 # file, which is what records the values the run used.
 #

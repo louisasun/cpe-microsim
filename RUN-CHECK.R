@@ -5,7 +5,7 @@
 # Checks that the code is sound, without running the analysis. It takes under a
 # minute. Run it before RUN-PILOT.R.
 #
-# THE ONE THING TO DO FIRST: set the working directory to the cpe-microsim folder.
+# Set the working directory to the cpe-microsim folder before running this.
 #
 #   setwd("<path to>/cpe-microsim")
 #
@@ -268,7 +268,7 @@ elapsed <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))
 cat("\n", strrep("=", 70), "\n", sep = "")
 cat("  EVERY CHECK PASSED.\n")
 cat(sprintf("  Stage C took %.1f seconds on one core.\n", elapsed))
-cat("  The code runs end to end. Nothing here is a result: the hospital is\n")
-cat("  small, the horizon short and the draws few, by design.\n\n")
+cat("  The code runs end to end. Nothing here is a result. Every setting above\n")
+cat("  is deliberately small, so the check runs in under a minute.\n\n")
 cat("  Next: source(\"RUN-PILOT.R\") for timings and a real 100-draw run.\n")
 cat(strrep("=", 70), "\n")

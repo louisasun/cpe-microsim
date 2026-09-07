@@ -1,5 +1,5 @@
 # =============================================================================
-# Which parameters drive the result, from the probabilistic draws
+# Which parameters account for the variation in the result, from the draws
 # =============================================================================
 #
 # The one-way sensitivity analysis asks which parameter moves the result. For the
@@ -17,9 +17,9 @@
 #
 # From the cpe-microsim folder:
 #
-#   Rscript run/run_parameter_importance.R
-#   Rscript run/run_parameter_importance.R --in outputs --cea outputs/cea
-#   Rscript run/run_parameter_importance.R --outcome lyg --tat 4
+#   Rscript run/run_parameter_importance.R --tat 4
+#   Rscript run/run_parameter_importance.R --tat 4 --in outputs --cea outputs/cea
+#   Rscript run/run_parameter_importance.R --tat 4 --outcome lyg
 #
 # Options
 #   --in DIR      probabilistic output. Default outputs.
@@ -27,7 +27,9 @@
 #   --out DIR     where to write. Default <cea>.
 #   --outcome NM  delta_cost, lyg, delta_acquisitions or delta_deaths.
 #                 Default delta_cost.
-#   --tat T       turnaround time. Default: the shortest at or above four days.
+#   --tat T       turnaround time. Required. The ranking depends on it, so no
+#                 default is supplied; the turnaround times available in the
+#                 input are listed if it is omitted.
 #   --configs A,B configurations. Default: whatever is present.
 #
 # Output: parameter_importance.csv, one row per parameter and configuration.
@@ -64,6 +66,11 @@ if (length(draw_files) == 0L) {
        "\nRun run_cea.R first.", call. = FALSE)
 }
 
+if (is.null(get_opt("--tat"))) {
+  stop("--tat is required: give the turnaround time to report at, in days. ",
+       "The ranking depends on it, so no default is supplied.", call. = FALSE)
+}
+
 config_of <- function(path) sub("\\.csv$", "", sub("^cea_draws_", "", basename(path)))
 available <- unique(vapply(draw_files, config_of, character(1)))
 wanted <- get_opt("--configs")
@@ -97,9 +104,10 @@ for (cfg in configs) {
 
   tt <- get_opt("--tat")
   tats <- sort(unique(draws$wgs_tat))
-  tat <- if (!is.null(tt)) as.numeric(tt) else {
-    at_or_above <- tats[tats >= 4]
-    if (length(at_or_above) > 0L) min(at_or_above) else min(tats)
+  tat <- as.numeric(tt)
+  if (is.na(tat) || !(tat %in% tats)) {
+    stop("--tat ", tt, " is not present in this input. Available: ",
+         paste(tats, collapse = ", "), " days.")
   }
 
   imp <- tryCatch(

@@ -19,10 +19,10 @@
 #
 # From the cpe-microsim folder, after run_deterministic.R:
 #
-#   Rscript run/run_dsa.R
-#   Rscript run/run_dsa.R --arms cost
-#   Rscript run/run_dsa.R --configs C1300_HO8 --iterations 500
-#   Rscript run/run_dsa.R --recalibrate
+#   Rscript run/run_dsa.R --tornado-tat 4
+#   Rscript run/run_dsa.R --tornado-tat 4 --arms cost
+#   Rscript run/run_dsa.R --tornado-tat 7 --configs C1300_HO8 --iterations 500
+#   Rscript run/run_dsa.R --tornado-tat 4 --recalibrate
 #
 # Options
 #   --in DIR         fixed-parameter output. Default outputs/deterministic.
@@ -30,9 +30,9 @@
 #   --configs A,B,C  configurations to analyse. Default: whatever is present.
 #   --arms WHICH     cost, epi, or both. Default cost.
 #
-#                    COST IS THE DEFAULT FOR A REASON. Cost parameters never
-#                    touch the simulation, so moving one changes nothing about
-#                    the epidemiology and the swing is attributable to it alone.
+#                    Cost is the default. Cost parameters never touch the
+#                    simulation, so moving one changes nothing about the
+#                    epidemiology and the swing is attributable to it alone.
 #
 #                    Nine of the twelve epidemiological parameters move realised
 #                    incidence away from the configuration's target when varied
@@ -51,8 +51,10 @@
 #                    Default 200. The same seeds are used at every value, so the
 #                    stochastic error is shared and mostly cancels between them.
 #   --tats A,B,C     turnaround times. Default: those in the input.
-#   --tornado-tat T  turnaround time the tornado is ranked at. Default: the
-#                    shortest at or above four days.
+#   --tornado-tat T  turnaround time the tornado is ranked at. Required. The
+#                    ranking depends on it, so no default is supplied; the
+#                    turnaround times available in the input are listed if it
+#                    is omitted.
 #   --comparator NM  strategy1 or strategy2. Default strategy1.
 #   --recalibrate    recalibrate beta at each parameter value, holding realised
 #                    incidence at the configuration's target. Off by default,
@@ -88,6 +90,11 @@ recalibrate  <- has_flag("--recalibrate")
 
 if (!arms %in% c("cost", "epi", "both")) {
   stop("--arms must be cost, epi or both.", call. = FALSE)
+}
+if (is.null(get_opt("--tornado-tat"))) {
+  stop("--tornado-tat is required: give the turnaround time the tornado is ",
+       "ranked at, in days. The ranking depends on it, so no default is ",
+       "supplied.", call. = FALSE)
 }
 if (!dir.exists(in_dir)) {
   stop("Input directory not found: ", in_dir,
@@ -167,9 +174,10 @@ for (cfg in configs) {
   res <- do.call(rbind, parts)
 
   tt <- get_opt("--tornado-tat")
-  tornado_tat <- if (!is.null(tt)) as.numeric(tt) else {
-    at_or_above <- tats[tats >= 4]
-    if (length(at_or_above) > 0L) min(at_or_above) else min(tats)
+  tornado_tat <- as.numeric(tt)
+  if (is.na(tornado_tat) || !(tornado_tat %in% res$wgs_tat)) {
+    stop("--tornado-tat ", tt, " is not present in this input. Available: ",
+         paste(sort(unique(res$wgs_tat)), collapse = ", "), " days.")
   }
 
   tor <- dsa_tornado(res, tornado_tat)

@@ -19,7 +19,7 @@
 # the slope on the log scale. Common seeds matter here: without them the slope is
 # one noisy difference divided by another.
 #
-# It takes a few minutes and settles a value that would otherwise be guessed.
+# It takes a few minutes, and it measures a value that would otherwise be assumed.
 #
 # From the cpe-microsim folder:
 #
@@ -138,6 +138,6 @@ if (ratio < 0.8) {
   cat("and the search oscillates. Failures should be scattered either side of\n")
   cat(sprintf("target rather than below it. Pass  --elasticity %.1f\n", med))
 } else {
-  cat("The grid value matches what the draws exhibit. The assumed elasticity is\n")
-  cat("not what is limiting convergence; the evaluation budget is.\n")
+  cat("The grid value matches what the draws exhibit, so convergence is limited\n")
+  cat("by the number of evaluations allowed rather than by the assumed elasticity.\n")
 }

@@ -1,15 +1,15 @@
 # =============================================================================
-# Does dropping the draws that missed the calibration tolerance change anything?
+# Effect of dropping the draws that missed the calibration tolerance
 # =============================================================================
 #
 # Some draws finish their evaluation budget without bringing realised incidence
 # inside the tolerance. This recomputes the analysis twice, on all draws and on
 # the converged ones alone, and reports the difference.
 #
-# The point is not to discard the draws that missed. It is to establish whether
-# they matter. Showing that a result is unchanged by their removal is a stronger
-# statement than having had no failures, because it is checked rather than
-# assumed.
+# The draws that missed are kept in the reported analysis. This check establishes
+# whether they matter. Showing that a result is unchanged by their removal is a
+# stronger statement than having had no failures, because it is checked rather
+# than assumed.
 #
 # Each draw keeps its own cost draw when the set is subsetted, so the two runs
 # differ only in which draws are present.
@@ -25,8 +25,8 @@
 #   --in DIR          where the probabilistic output is. Default outputs.
 #   --le N            remaining life expectancy. Default 8.
 #   --rate R          discount rate. Default 0.03.
-#   --threshold T     willingness-to-pay threshold for the proportion rule.
-#                     Default 75000.
+#   --threshold T     reference value used by the proportion rule, in SGD per
+#                     life year gained. Default 75000.
 #   --comparator NM   strategy1 or strategy2. Default strategy1.
 # =============================================================================
 

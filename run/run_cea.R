@@ -7,9 +7,10 @@
 #
 #   acquisitions averted             the effect measure, undiscounted, with no
 #                                    monetary value attached
-#   cost per life year gained        the ratio test, against the appraisal bands
-#   net monetary benefit             expected value at each band
-#   proportion of draws above zero   the adoption rule, at each band
+#   cost per life year gained        the ratio test, against the reference values
+#   net monetary benefit             expected value at each reference value
+#   proportion of draws above zero   the share of draws in which net monetary
+#                                    benefit is positive, at each reference value
 #
 # It runs no simulations. Where a configuration was split into draw ranges across
 # machines, the ranges are concatenated first.
@@ -153,8 +154,8 @@ for (cfg in configs) {
             collapse = "   "), "\n")
 
   # A ratio is only reported where WGS costs more and achieves more. Everywhere
-  # else the verdict is the result, and net monetary benefit carries the
-  # comparison.
+  # else the verdict is the result, and the comparison rests on net monetary
+  # benefit.
   other <- base[base$verdict != "costs more, gains more life years", ]
   if (nrow(other) > 0L) {
     cat("  a ratio says nothing at these turnaround times, because WGS is not\n")
